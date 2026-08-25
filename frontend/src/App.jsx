@@ -25,8 +25,8 @@ export default function App() {
         </main>
       </div>
 
-      <Footer />
       <Recommendations/>
+      <Footer/>
     </div>
   );
 }
