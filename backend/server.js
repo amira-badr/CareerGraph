@@ -168,13 +168,62 @@ app.post('/api/skills', async (req, res) => {
   }
 });
 
-// 6. POST: Real Cypher Query Execution
+// 6. POST: Secured & Controlled Query Execution (Wexa Security Requirement)
 app.post('/api/query', async (req, res) => {
-  const { query } = req.body;
+  const { type, params } = req.body;
   const session = driver.session({ database: process.env.NEO4J_DATABASE || 'neo4j' });
+  
   try {
-    const result = await session.run(query);
+    let cypherQuery = '';
+    let queryParams = params || {};
+
+    switch (type) {
+      case 'jobs':
+        cypherQuery = `
+          MATCH (j:Job)-[:OFFERED_BY]->(c:Company)
+          OPTIONAL MATCH (s:Skill)-[:REQUIRED_FOR]->(j)
+          RETURN j.title AS title, j.level AS level, c.name AS company, collect(s.name) AS skillsRequired
+        `;
+        break;
+
+      case 'recommendations':
+        cypherQuery = `
+          MATCH (p:Person {name: $personName})-[:HAS_SKILL]->(s:Skill)-[:REQUIRED_FOR]->(j:Job)-[:OFFERED_BY]->(c:Company)
+          WITH j, c, collect(s.name) AS userSkills
+          MATCH (allSkills:Skill)-[:REQUIRED_FOR]->(j)
+          WITH j, c, userSkills, collect(allSkills.name) AS totalRequiredSkills
+          RETURN j.title AS title, c.name AS company, userSkills, totalRequiredSkills,
+                 round((toFloat(size(userSkills)) / size(totalRequiredSkills)) * 100) AS matchPercentage
+          ORDER BY matchPercentage DESC
+        `;
+        break;
+
+      case 'stats':
+        cypherQuery = `
+          OPTIONAL MATCH (p:Person) WITH count(p) AS people
+          OPTIONAL MATCH (s:Skill) WITH people, count(s) AS skills
+          OPTIONAL MATCH (j:Job) WITH people, skills, count(j) AS jobs
+          OPTIONAL MATCH (c:Company) WITH people, skills, jobs, count(c) AS companies
+          OPTIONAL MATCH (pr:Project) RETURN people, skills, jobs, companies, count(pr) AS projects
+        `;
+        break;
+
+      case 'multihop':
+        // مثال على استعلام متعدد الوصلات (Multi-Hop Traversal) مطلوب في الاختبار
+        cypherQuery = `
+          MATCH path = (p:Person {name: $personName})-[:HAS_SKILL]->(s:Skill)-[:REQUIRED_FOR]->(j:Job)-[:OFFERED_BY]->(c:Company)
+          RETURN path
+          LIMIT 25
+        `;
+        break;
+
+      default:
+        return res.status(400).json({ success: false, error: 'Invalid or unauthorized query type specified.' });
+    }
+
+    const result = await session.run(cypherQuery, queryParams);
     const records = result.records.map(r => r.toObject());
+    
     res.status(200).json({ success: true, data: records });
   } catch (error) {
     res.status(400).json({ success: false, error: error.message });

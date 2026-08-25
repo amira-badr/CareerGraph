@@ -6,6 +6,21 @@ export default function GraphVisualizer({ data }) {
   const containerRef = useRef();
   const [dimensions, setDimensions] = useState({ width: 0, height: 400 });
 
+  // دالة لتحديد لون العقدة بناءً على نوعها (Wexa Requirement)
+  const getNodeColor = (node) => {
+    if (node.color) return node.color;
+    
+    const type = (node.type || '').toLowerCase();
+    switch (type) {
+      case 'person': return '#f59e0b';   // Amber
+      case 'skill': return '#3b82f6';    // Blue
+      case 'job': return '#10b981';      // Green
+      case 'company': return '#8b5cf6';  // Purple
+      case 'project': return '#ec4899';  // Pink
+      default: return '#d97706';
+    }
+  };
+
   // 1. مراقبة حجم الحاوية لجعل الـ Canvas متجاوب تماماً (Responsive)
   useEffect(() => {
     const updateSize = () => {
@@ -52,9 +67,13 @@ export default function GraphVisualizer({ data }) {
           <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-purple-500 inline-block" />
           <span className="text-stone-300">Company</span>
         </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-pink-500 inline-block" />
+          <span className="text-stone-300">Project</span>
+        </div>
       </div>
 
-      {/* الـ Canvas بأبعاد ديناميكية مع إلغاء سحب الشاشة للماوس عند السكرول */}
+      {/* الـ Canvas بأبعاد ديناميكية */}
       {dimensions.width > 0 && (
         <ForceGraph2D
           ref={fgRef}
@@ -62,7 +81,7 @@ export default function GraphVisualizer({ data }) {
           height={dimensions.height}
           graphData={data}
           nodeLabel="id"
-          nodeColor={(node) => node.color || '#d97706'}
+          nodeColor={getNodeColor}
           nodeRelSize={6}
           linkColor={() => '#44403c'}
           linkWidth={1.5}
@@ -78,10 +97,12 @@ export default function GraphVisualizer({ data }) {
             const fontSize = 11 / globalScale;
             ctx.font = `${fontSize}px Sans-Serif`;
 
+            const color = getNodeColor(node);
+
             // رسم العقدة
             ctx.beginPath();
             ctx.arc(node.x, node.y, 5, 0, 2 * Math.PI, false);
-            ctx.fillStyle = node.color || '#d97706';
+            ctx.fillStyle = color;
             ctx.fill();
 
             // اسم العقدة

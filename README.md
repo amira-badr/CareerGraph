@@ -1,6 +1,13 @@
 # 🚀 CareerGraph - Interactive Career & Skill Graph Application
 
-CareerGraph is a Full Stack web application powered by **CognoDB Cloud** (Graph Database) that maps career paths, skills, companies, and jobs. It calculates real-time job matching percentages and offers dynamic visual graph exploration and Cypher query execution.
+CareerGraph is a Full Stack web application powered by **CognoDB Cloud** (Graph Database) that maps career paths, skills, companies, and jobs. It calculates real-time job matching percentages and offers dynamic visual graph exploration and secured Cypher query execution.
+
+---
+
+## 🌐 Live Demo & Repository
+
+- **Live Demo:** [https://career-graph-topaz.vercel.app](https://career-graph-topaz.vercel.app)
+- **GitHub Repository:** [https://github.com/amira-badr/CareerGraph](https://github.com/amira-badr/CareerGraph)
 
 ---
 
@@ -11,9 +18,21 @@ Relational databases (SQL) struggle with multi-hop relationships (e.g., _Which s
 Using **CognoDB (openCypher)** allows us to:
 
 - Model connections naturally as Nodes and Relationships (`Person -> HAS_SKILL -> Skill -> REQUIRED_FOR -> Job -> OFFERED_BY -> Company`).
-- Traverse across multiple hops seamlessly in constant time ($O(1)$ complexity per hop).
-- Calculate job recommendation match percentages effortlessly using graph patterns.
+- Execute multi-hop graph traversals across multiple relationship levels smoothly.
+- Calculate job recommendation match percentages based on matched and required skills efficiently using graph patterns.
 
 ---
 
 ## 📊 Data Model Diagram
+
+```text
+Person
+  │
+  ├── HAS_SKILL ──> Skill
+  │                    │
+  │                    └── REQUIRED_FOR ──> Job
+  │                                           │
+  │                                           └── OFFERED_BY ──> Company
+  │
+  └── WORKED_ON ──> Project
+```
