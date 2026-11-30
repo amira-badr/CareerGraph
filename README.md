@@ -1,38 +1,9 @@
-# 🚀 CareerGraph - Interactive Career & Skill Graph Application
+CareerGraph – Skills and Career Visualization Platform
 
-CareerGraph is a Full Stack web application powered by **CognoDB Cloud** (Graph Database) that maps career paths, skills, companies, and jobs. It calculates real-time job matching percentages and offers dynamic visual graph exploration and secured Cypher query execution.
+- Built an interactive force-directed graph interface using React.js to visualize relationships between people, skills, job opportunities, and companies.
+- Designed a graph data model using nodes and relationships, including HAS_SKILL, REQUIRED_FOR, and OFFERED_BY.
+- Developed backend APIs with Node.js and Express.js, using the Neo4j Driver and Cypher queries to retrieve graph data, job information, skill-based recommendations, and statistics.
+- Implemented skill-to-job matching through multi-hop graph traversal across connected entities.
+- Developed as part of a WEXA AI technical assessment and advanced to the second stage. The frontend is deployed on Vercel, while the backend runs locally.
 
----
-
-## 🌐 Live Demo & Repository
-
-- **Live Demo:** [https://career-graph-topaz.vercel.app](https://career-graph-topaz.vercel.app)
-- **GitHub Repository:** [https://github.com/amira-badr/CareerGraph](https://github.com/amira-badr/CareerGraph)
-
----
-
-## 💡 Why a Graph Database?
-
-Relational databases (SQL) struggle with multi-hop relationships (e.g., _Which skills does Person X have that match Job Y offered by Company Z?_), requiring complex, expensive multi-table `JOIN` operations.
-
-Using **CognoDB (openCypher)** allows us to:
-
-- Model connections naturally as Nodes and Relationships (`Person -> HAS_SKILL -> Skill -> REQUIRED_FOR -> Job -> OFFERED_BY -> Company`).
-- Execute multi-hop graph traversals across multiple relationship levels smoothly.
-- Calculate job recommendation match percentages based on matched and required skills efficiently using graph patterns.
-
----
-
-## 📊 Data Model Diagram
-
-```text
-Person
-  │
-  ├── HAS_SKILL ──> Skill
-  │                    │
-  │                    └── REQUIRED_FOR ──> Job
-  │                                           │
-  │                                           └── OFFERED_BY ──> Company
-  │
-  └── WORKED_ON ──> Project
-```
+Technologies: React.js, Node.js, Express.js, Neo4j, Neo4j Driver, Cypher, Tailwind CSS, Vercel
